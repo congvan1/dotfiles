@@ -2,6 +2,9 @@
 
 My personal dotfiles managed with GNU Stow and Nix-Darwin.
 
+See [Workspace and secrets](docs/workspace.md) for project organization, ownership,
+and credential storage conventions.
+
 ## 📦 What's Included
 
 - **Shell**: Zsh with Starship prompt, syntax highlighting, and autosuggestions
@@ -30,9 +33,14 @@ cd ~/dotfiles
 ./nix-darwin/setup.sh
 ```
 
-The setup script installs Determinate Nix if `nix` is missing, rewrites the
+The setup script downloads and installs the official Determinate macOS package
+if `nix` is missing (prompting for your sudo password), rewrites the
 nix-darwin flake for the current user and host, then bootstraps `darwin-rebuild`
 from the flake.
+
+It continues in the same shell; no separate Nix installation command is needed.
+If package installation fails, it stops before editing configuration and prints
+the recovery guide for partial installations. Rerun the same script after recovery.
 
 ## 🔄 Updating Configuration
 

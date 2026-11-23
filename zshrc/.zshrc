@@ -341,6 +341,12 @@ export NIX_CONF_DIR=$HOME/.config/nix
 # Nix paths added after Homebrew so Homebrew takes precedence
 export PATH=$PATH:/run/current-system/sw/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin
 
+# Install the pinned ECC plugin into the current Codex profile on demand.
+codex-ecc-install() {
+	command codex plugin marketplace add affaan-m/ECC --ref 4adeee6732a12d1540f49a4d50a38ce8c97f9a53 &&
+		command codex plugin add ecc@ecc
+}
+
 function ranger {
 	local IFS=$'\t\n'
 	local tempfile="$(mktemp -t tmp.XXXXXX)"

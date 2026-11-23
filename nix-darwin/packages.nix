@@ -2,8 +2,7 @@
   taps = [
     "nikitabobko/tap"
     "FelixKratz/formulae"
-    "lbjlaq/antigravity-manager"
-    "minio/stable"
+    # "lbjlaq/antigravity-manager" # GitHub clone requires credentials; no packages below use this tap.
   ];
 
   brews = [
@@ -20,7 +19,7 @@
     "gcc"
     "openjdk@21"
     "pkgconf"
-    "tldr"
+    "tlrc"                # Maintains the tldr command; replaces disabled tldr formula
     "stow"
     "node"
     "wireshark"
@@ -31,7 +30,7 @@
     "nushell"
     "carapace"
     "zsh-navigation-tools"
-    "sketchybar"
+    # Sketchybar is declared with formula-specific trust in flake.nix.
 
     # File Management & Navigation
     "tree"
@@ -119,6 +118,7 @@
     "ansible"
     "checkov"           # IaC security scanner
     "python@3.12"       # Python for Ansible
+    "python@3.13"       # Python for Kubespray venv
     "sshpass"           # SSH password authentication
     "ruby"
 
@@ -131,7 +131,7 @@
     "cassandra"
 
     # Cloud Tools
-    "minio/stable/mc"   # MinIO client
+    "minio-mc"          # MinIO client from Homebrew core (provides mc)
     "awscli"            # AWS CLI
     "cloudflared"       # Cloudflare Tunnel CLI
   ];
@@ -143,16 +143,16 @@
     "google-chrome"
     "microsoft-edge"
     "brave-browser"
-    "chromedriver"
+    # "chromedriver"    # Disabled by Homebrew: fails macOS Gatekeeper checks
     "cloudflare-warp"
     "antigravity"
-    "notion"
     "spotify"
     "telegram"
     "zalo"
     "openvpn-connect"
+    "tailscale-app"     # Standalone macOS app for Headscale (hs.icenter.ai)
     "ghostty"           # Modern terminal emulator
     "yubico-authenticator"
-    "binary-ninja-free"
+    # "binary-ninja-free"
   ];
 }

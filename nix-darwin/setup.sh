@@ -25,18 +25,26 @@ ensure_nix() {
   fi
 
   echo "Nix is not installed or not on PATH."
-  echo "Installing Determinate Nix..."
+  echo "Installing Determinate Nix using the macOS package installer..."
 
-  local installer="${TMPDIR:-/tmp}/determinate-nix-installer.sh"
-  local install_args=("install" "--no-confirm")
-
-  if [ -f /etc/nix/nix.conf ] && [ ! -d /nix/var/nix ]; then
-    echo "Detected stale /etc/nix configuration without a Nix store; allowing installer to recreate managed files."
-    install_args+=("--force")
+  local installer_dir
+  installer_dir=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-nix.XXXXXX")
+  if ! curl --fail --location --show-error \
+    https://install.determinate.systems/determinate-pkg/stable/Universal \
+    -o "$installer_dir/Determinate.pkg"; then
+    rm -rf "$installer_dir"
+    echo "Could not download Determinate.pkg. Check your connection and rerun this script." >&2
+    return 1
   fi
 
-  curl -fsSL https://install.determinate.systems/nix -o "$installer"
-  sh "$installer" "${install_args[@]}"
+  if ! sudo /usr/sbin/installer -pkg "$installer_dir/Determinate.pkg" -target /; then
+    rm -rf "$installer_dir"
+    echo "Determinate installation failed. A previous failed APFS installation may need recovery:" >&2
+    echo "https://docs.determinate.systems/troubleshooting/installation-failed-macos/" >&2
+    echo "Resolve the installer error, then rerun this script." >&2
+    return 1
+  fi
+  rm -rf "$installer_dir"
 }
 
 nix_cmd() {
@@ -50,9 +58,15 @@ nix_cmd() {
   fi
 }
 
-# 3. Backup Original Files
-cp "$FLAKE_FILE" "$FLAKE_FILE.bak"
-cp "$HOME_FILE" "$HOME_FILE.bak"
+# Install Nix before changing configuration, and make it available in this shell.
+ensure_nix
+NIX_BIN="$(nix_cmd)"
+export PATH="$(dirname "$NIX_BIN"):$PATH"
+"$NIX_BIN" --version
+
+# 3. Backup Original Files (keep the first backup across retries)
+[ -f "$FLAKE_FILE.bak" ] || cp "$FLAKE_FILE" "$FLAKE_FILE.bak"
+[ -f "$HOME_FILE.bak" ] || cp "$HOME_FILE" "$HOME_FILE.bak"
 
 # 4. Update flake.nix
 # Replace Hostname (assuming format "darwinConfigurations.\"OLD_HOST\"")
@@ -79,9 +93,6 @@ sed -i '' "s|home.homeDirectory = \"[^\"]*\";|home.homeDirectory = \"$CURRENT_HO
 echo "Configuration files updated."
 
 # 6. Run Rebuild
-ensure_nix
-NIX_BIN="$(nix_cmd)"
-
 echo "Updating flake lock..."
 "$NIX_BIN" flake lock "$SCRIPT_DIR"
 
