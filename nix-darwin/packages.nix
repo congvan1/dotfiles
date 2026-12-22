@@ -18,6 +18,7 @@
     "go"
     "gcc"
     "openjdk@21"
+    "openjdk@25"
     "pkgconf"
     "tlrc"                # Maintains the tldr command; replaces disabled tldr formula
     "stow"

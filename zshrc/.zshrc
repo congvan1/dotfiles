@@ -58,15 +58,12 @@ export LANG=en_US.UTF-8
 
 export EDITOR=/opt/homebrew/bin/nvim
 
-if command -v brew >/dev/null 2>&1 && [ -d "$(brew --prefix openjdk@21 2>/dev/null)/libexec/openjdk.jdk/Contents/Home" ]; then
-  export JAVA_HOME="$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"
-  export PATH="$JAVA_HOME/bin:$PATH"
-fi
-
 alias la=tree
 alias cat=bat
 alias C=pbcopy
 alias tf=terraform
+alias kubeseal='kubeseal --format yaml'
+alias kcadm='"$HOME/.local/opt/keycloak-26.8.4/bin/kcadm.sh"'
 alias l=less
 alias d=docker
 alias dc=docker-compose
@@ -495,6 +492,20 @@ export AMP_API_KEY="proxypal-local"
 export PATH="/Users/van/.amp/bin:$PATH"
 
 export PATH="/opt/homebrew/opt/helm@3/bin:$PATH"
+
+# Prefer Java 25, with Java 21 available before the next nix-darwin activation.
+if command -v brew >/dev/null 2>&1; then
+  for java_formula in openjdk@25 openjdk@21; do
+    java_prefix="$(brew --prefix "$java_formula" 2>/dev/null)" || continue
+    java_home="$java_prefix/libexec/openjdk.jdk/Contents/Home"
+    if [[ -x "$java_home/bin/java" ]]; then
+      export JAVA_HOME="$java_home"
+      export PATH="$JAVA_HOME/bin:$PATH"
+      break
+    fi
+  done
+  unset java_formula java_prefix java_home
+fi
 
 install_apple_container() {
   if command -v container >/dev/null 2>&1; then
