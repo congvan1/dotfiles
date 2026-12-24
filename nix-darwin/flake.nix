@@ -209,37 +209,6 @@
         };
       };
 
-      launchd.user.agents."colima" = {
-        serviceConfig = {
-          Label = "com.user.colima";
-          ProgramArguments = [
-            "/opt/homebrew/bin/colima"
-            "start"
-            "default"
-            "--runtime"
-            "docker"
-            "--vm-type"
-            "vz"
-            "--mount-type"
-            "virtiofs"
-            "--arch"
-            "aarch64"
-            "--port-forwarder"
-            "ssh"
-            "--save-config"
-            "--foreground"
-          ];
-          RunAtLoad = true;
-          KeepAlive = true;
-          StandardOutPath = "/Users/van/Library/Logs/colima-launchd.log";
-          StandardErrorPath = "/Users/van/Library/Logs/colima-launchd.log";
-          EnvironmentVariables = {
-            HOME = "/Users/van";
-            PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
-          };
-        };
-      };
-
       launchd.user.agents."spotify" = {
         serviceConfig = {
           Label = "com.user.spotify";

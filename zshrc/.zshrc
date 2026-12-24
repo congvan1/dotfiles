@@ -1,15 +1,18 @@
-# Path to your oh-my-zsh installation.
-# Reevaluate the prompt string each time it's displaying a prompt
+# Shell options
 setopt prompt_subst
+typeset -U path fpath
 
-if [ -x /opt/homebrew/bin/brew ]; then
+# Homebrew environment
+if [[ -x /opt/homebrew/bin/brew ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
+# Completion setup
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 autoload -Uz compinit
 mkdir -p "$HOME/.cache/zsh"
 
+# Exclude completion directories with dangling symlinks.
 clean_fpath=()
 for dir in $fpath; do
   broken_completion=0
@@ -36,24 +39,25 @@ if command -v aws_completer >/dev/null 2>&1; then
     complete -C "$(command -v aws_completer)" aws
 fi
 
-# Safely load zsh-autosuggestions
-if command -v brew >/dev/null 2>&1 && [ -f "$(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]; then
-    source "$(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+# Interactive plugins
+brew_prefix=${HOMEBREW_PREFIX:-/opt/homebrew}
+if [[ -r "$brew_prefix/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
+  source "$brew_prefix/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 fi
+unset brew_prefix
 
-# Safely load zsh-syntax-highlighting
-if command -v brew >/dev/null 2>&1 && [ -f "$(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]; then
-    source "$(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-fi
-
+# Editor key bindings
 bindkey '^L' vi-forward-word
 bindkey '^k' up-line-or-search
 bindkey '^j' down-line-or-search
 
-eval "$(starship init zsh)"
+# Prompt
 export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
+if (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
+fi
 
-# You may need to manually set your language environment
+# Locale and default editor
 export LANG=en_US.UTF-8
 
 export EDITOR=/opt/homebrew/bin/nvim
@@ -141,7 +145,7 @@ export PATH="$HOME/.npm-global/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
 
 alias cl='clear'
 
-# K8S
+# Kubernetes aliases and completion
 export KUBECONFIG="$HOME/.kube/config"
 alias k="kubectl"
 if (( $+functions[_kubectl] )); then
@@ -152,7 +156,6 @@ alias kg="kubectl get"
 alias kd="kubectl delete"
 alias kds="kubectl describe"
 alias kdel="kubectl delete"
-alias kl="kubectl logs"
 alias kgpo="kubectl get pod"
 alias kgd="kubectl get deployments"
 alias kx="kubectx"
@@ -171,6 +174,10 @@ kdec() {
     while (( $# )); do
         case "$1" in
             -n|--namespace)
+                if [[ -z "${2-}" || "$2" == -* ]]; then
+                    echo "kdec: $1 requires a namespace" >&2
+                    return 2
+                fi
                 namespace="$2"
                 shift 2
                 ;;
@@ -251,54 +258,6 @@ _kdec_completion() {
 
 compdef _kdec_completion kdec
 
-seal() {
-    local env=$1 destination=sealed.yaml temp_file result
-    local -a input_args=()
-    if (( $# == 3 )) && [[ ( $2 == -r || $2 == --replace || $2 == --overwrite ) && -n $3 ]]; then
-        destination=$3
-        if [[ $2 != --overwrite ]]; then
-            if [[ ! -f "$destination" || ! -r "$destination" ]]; then
-                echo "Error: Cannot read file $destination" >&2
-                return 1
-            fi
-            input_args=(--secret-file "$destination")
-        fi
-    elif (( $# != 1 )) || [[ -z $env ]]; then
-        echo "Usage: seal <env> [-r|--replace <file>] [or --overwrite <destination>]" >&2
-        echo "Environments: dev, stg, prd, ctl" >&2
-        return 1
-    fi
-
-    local cert_file="$CELLUTIONS_DIR/public-key-sealed-sercret/${env}-public-key-cert.pem"
-    if [[ ! -f "$cert_file" ]]; then
-        echo "Error: Cert file not found at $cert_file" >&2
-        return 1
-    fi
-
-    temp_file=$(mktemp "${destination}.tmp.XXXXXX") || return 1
-    echo "Sealing secret for $env environment..." >&2
-    kubeseal --scope cluster-wide --controller-namespace kube-system --controller-name sealed-secrets-controller --cert "$cert_file" "${input_args[@]}" -o yaml > "$temp_file"
-    result=$?
-    if (( result == 0 )); then
-        if [[ -s "$temp_file" ]]; then
-            mv -f -- "$temp_file" "$destination"
-            result=$?
-        else
-            echo "Error: kubeseal produced empty output" >&2
-            result=1
-        fi
-    fi
-    rm -f -- "$temp_file"
-    return $result
-}
-
-_seal_completion() {
-    local -a envs
-    envs=(dev stg prd ctl)
-    _describe -t envs 'environment' envs
-}
-compdef _seal_completion seal
-
 # HTTP requests with xh!
 alias http="xh"
 
@@ -319,7 +278,7 @@ alias tunnel='ngrok http 4445'
 alias fuzz="ffuf -w $HOME/hacking/SecLists/content_discovery_all.txt -mc all -u"
 alias gr="$HOME/go/src/github.com/tomnomnom/gf/gf"
 
-### FZF ###
+# Fuzzy finder
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow'
 if [[ -r "$HOME/.fzf.zsh" ]]; then
 	source "$HOME/.fzf.zsh"
@@ -333,10 +292,9 @@ export PATH=/opt/homebrew/bin:/opt/homebrew/sbin:$PATH
 
 alias mat='osascript -e "tell application \"System Events\" to key code 126 using {command down}" && tmux neww "cmatrix"'
 
-# Nix!
-export NIX_CONF_DIR=$HOME/.config/nix
-# Nix paths added after Homebrew so Homebrew takes precedence
-export PATH=$PATH:/run/current-system/sw/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin
+# Nix paths follow Homebrew paths.
+export NIX_CONF_DIR="$HOME/.config/nix"
+path+=(/run/current-system/sw/bin "$HOME/.nix-profile/bin" "/etc/profiles/per-user/$USER/bin")
 
 # Install the pinned ECC plugin into the current Codex profile on demand.
 codex-ecc-install() {
@@ -371,7 +329,7 @@ fv() { nvim "$(find . -type f -not -path '*/.*' | fzf)" }
 if [ -e '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh' ]; then
   . '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh'
 fi
-export PATH="$PATH:/nix/var/nix/profiles/default/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin"
+path+=(/nix/var/nix/profiles/default/bin "$HOME/.nix-profile/bin" "/etc/profiles/per-user/$USER/bin")
 
 eval "$(zoxide init zsh)"
 eval "$(atuin init zsh --disable-up-arrow)"
@@ -391,8 +349,7 @@ bindkey -M emacs '^I' expand-or-complete
 bindkey -M viins '^I' expand-or-complete
 bindkey -M vicmd '^I' expand-or-complete
 
-# Force Block Cursor ALWAYS (even in vi-mode)
-# Define a function to reset cursor to block when keymap changes (e.g. going to insert mode)
+# Keep a block cursor across keymap changes and prompts.
 function zle-keymap-select {
   echo -ne '\e[2 q'
 }
@@ -460,24 +417,22 @@ if [ -f "$HOME/.config/zshrc/.env" ]; then
   export $(grep -v '^[[:space:]]*#' "$HOME/.config/zshrc/.env" | xargs)
 fi
 
+# Workspace shortcuts
 export WORKSPACE="$HOME/workspace"
 export WORK_DIR="$WORKSPACE/work"
 export CLIENTS_DIR="$WORK_DIR/clients"
-export CELLUTIONS_DIR="$CLIENTS_DIR/Cellutions"
 export VNG_DIR="$CLIENTS_DIR/VNG"
-export CELLUTIONS_SSH_DIR="$CELLUTIONS_DIR/ssh"
 export VNG_SECRETS_DIR="$VNG_DIR/secrets"
 export VNG_SSH_DIR="$VNG_SECRETS_DIR/ssh"
 
 alias ws='cd "$WORKSPACE"'
 alias work='cd "$WORK_DIR"'
 alias clients='cd "$CLIENTS_DIR"'
-alias cellutions='cd "$CELLUTIONS_DIR"'
 alias vng='cd "$VNG_DIR"'
-alias cellssh='cd "$CELLUTIONS_SSH_DIR"'
 alias vngssh='cd "$VNG_SSH_DIR"'
 
 export scripts_path="$HOME/dotfiles/scripts"
+[[ -r "$scripts_path/seal/seal.zsh" ]] && source "$scripts_path/seal/seal.zsh"
 [[ -x "$scripts_path/git-puller.sh" ]] && alias puller="bash $scripts_path/git-puller.sh"
 [[ -x "$scripts_path/mr-slack/mr-slack.sh" ]] && alias slackmr="bash $scripts_path/mr-slack/mr-slack.sh"
 
@@ -493,6 +448,18 @@ export PATH="/Users/van/.amp/bin:$PATH"
 
 export PATH="/opt/homebrew/opt/helm@3/bin:$PATH"
 
+# >>> grok installer >>>
+export PATH="$HOME/.grok/bin:$PATH"
+# <<< grok installer <<<
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/van/.local/bin:$PATH"
+
+
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
+
 # Prefer Java 25, with Java 21 available before the next nix-darwin activation.
 if command -v brew >/dev/null 2>&1; then
   for java_formula in openjdk@25 openjdk@21; do
@@ -507,33 +474,9 @@ if command -v brew >/dev/null 2>&1; then
   unset java_formula java_prefix java_home
 fi
 
-install_apple_container() {
-  if command -v container >/dev/null 2>&1; then
-    echo "✔ Apple container already installed"
-    container system start
-    return
-  fi
-
-  VERSION="0.10.0"
-  PKG="container-${VERSION}-installer-signed.pkg"
-  URL="https://github.com/apple/container/releases/download/${VERSION}/${PKG}"
-  TMP="/tmp/${PKG}"
-
-  echo "⬇ Downloading Apple container ${VERSION}..."
-  curl -L "$URL" -o "$TMP"
-
-  echo "📦 Installing..."
-  sudo installer -pkg "$TMP" -target /
-
-  echo "✔ Apple container installed successfully"
-}
-
-# install_apple_container
-
-# >>> grok installer >>>
-export PATH="$HOME/.grok/bin:$PATH"
-# <<< grok installer <<<
-
-
-# Added by Antigravity CLI installer
-export PATH="/Users/van/.local/bin:$PATH"
+# Load syntax highlighting after custom widgets and key bindings.
+brew_prefix=${HOMEBREW_PREFIX:-/opt/homebrew}
+if [[ -r "$brew_prefix/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
+  source "$brew_prefix/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+fi
+unset brew_prefix

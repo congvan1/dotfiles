@@ -146,6 +146,14 @@ Load detailed guidance based on context:
 - Use latest tag for production images
 - Expose unnecessary ports or services
 
+## Manifest Filenames and Object Names
+
+- Follow the repository's existing naming convention. When there is no convention, use `<object-name>-<kind>.yaml` for manifests that define one object. Write the kind suffix in lowercase, for example `secret`, `service`, or `deployment`.
+- Use lowercase kebab-case for new `metadata.name` values, with the workload name and an optional purpose. Check the DNS label or subdomain limits and any kind-specific requirements in the [Kubernetes object naming reference](https://kubernetes.io/docs/concepts/overview/working-with-objects/names/).
+- Name a Secret after the workload and purpose. For example, use object name `dragonfly-ai-ioc-auth` in `dragonfly-ai-ioc-auth-secret.yaml`. Keep Secret references pointed at `metadata.name`.
+- Use conventional entry-point filenames such as `kustomization.yaml`, `Chart.yaml`, and `values.yaml`. For a file that groups closely related objects, name it for their shared purpose. See [Kubernetes configuration good practices](https://kubernetes.io/blog/2025/11/25/configuration-good-practices/).
+- When renaming a manifest file, update path references such as Kustomize `resources`. Preserve `metadata.name` unless the task calls for changing the object's identity. Review dependents and GitOps pruning before renaming an existing object.
+
 ## Common YAML Patterns
 
 ### Deployment with resource limits, probes, and security context

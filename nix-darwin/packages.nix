@@ -2,6 +2,8 @@
   taps = [
     "nikitabobko/tap"
     "FelixKratz/formulae"
+    "libracoder/kiri"
+    "dmno-dev/tap"
     # "lbjlaq/antigravity-manager" # GitHub clone requires credentials; no packages below use this tap.
   ];
 
@@ -9,6 +11,7 @@
     # Essential Nix Tools
     "pam-reattach"         # Fix TouchID in Tmux
     "direnv"               # Environment management
+    "dmno-dev/tap/varlock"
     "starship"             # Prompt (via Homebrew)
     "zsh-autosuggestions"
     "zsh-syntax-highlighting"
@@ -67,10 +70,9 @@
     "docker"            
     "docker-buildx"
     "docker-compose"
+    "colima"            # Docker runtime for comparison with Kiri
     "qemu"              # Emulator
     "dive"              # Exploring image, layers, size
-    "lima"
-    "colima"            # Lightweight container runtime
     "tiger-vnc"          # Native VNC viewer
 
     # Audio/Video
@@ -138,6 +140,7 @@
   ];
 
   casks = [
+    "libracoder/kiri/kiri"
     "codex"
     "font-jetbrains-mono-nerd-font"
     "maccy"             # Clipboard manager
@@ -151,6 +154,7 @@
     "telegram"
     "zalo"
     "openvpn-connect"
+    "proxifier"
     "tailscale-app"     # Standalone macOS app for Headscale (hs.icenter.ai)
     "ghostty"           # Modern terminal emulator
     "yubico-authenticator"

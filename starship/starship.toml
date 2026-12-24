@@ -34,6 +34,7 @@ contexts = [
   { context_pattern = "vng-stg", style = "yellow", context_alias = "stg", symbol = "☸ " },
   { context_pattern = "vng-ctl", style = "yellow", context_alias = "ctl", symbol = "☸ " },
   { context_pattern = "vng-prd", style = "red", context_alias = "prd", symbol = "💀 " },
+  { context_pattern = "vnpt-prd", style = "red", context_alias = "vnpt-prd", symbol = "💀 " },
 ]
 
 [cmd_duration]

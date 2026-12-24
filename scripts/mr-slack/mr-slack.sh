@@ -577,8 +577,6 @@ notify_slack() {
   local reviewers
   local thread_id
 
-  [[ "$send_slack" -eq 1 ]] || return
-
   reviewers="$(slack_reviewer_mentions)" || die "no Slack reviewer selected"
   [[ -n "$reviewers" ]] || die "no Slack reviewer selected"
   info "sending Slack notification"
@@ -596,7 +594,9 @@ main() {
   load_env
   parse_args "$@"
   check_dependencies
-  resolve_slack_thread
+  if [[ "$send_slack" -eq 1 ]]; then
+    resolve_slack_thread
+  fi
   ensure_git_context
   ensure_glab_auth
   prompt_target_branch
@@ -604,7 +604,9 @@ main() {
   commit_staged_changes
   push_branch
   find_or_create_mr
-  notify_slack
+  if [[ "$send_slack" -eq 1 ]]; then
+    notify_slack
+  fi
 
   info "done: $mr_url"
 }

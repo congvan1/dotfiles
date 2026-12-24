@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "resources": [
+    {
+      "resource_type": "vm_order",
+      "resource_id": "0",
+      "name": [
+        "k8s"
+      ],
+      "project_id": "13342",
+      "region_id": "8",
+      "recorded_at": "2026-12-16T02:27:48.602810+00:00",
+      "request": {
+        "customerId": 1166,
+        "createdByUserId": 1166,
+        "note": "Replace Fubon HCM k8s on Ubuntu 24.04",
+        "orderItems": [
+          {
+            "orderItemQuantity": 1,
+            "specificationType": "instance_create",
+            "specification": "{\"volumeSize\": 50, \"ram\": 8, \"cpu\": 4, \"gpuCount\": 0, \"gpuOfferId\": null, \"gpuType\": null, \"description\": \"Fubon HCM K3s and Shirudo PoC on Ubuntu\", \"imageId\": 270, \"iops\": 0, \"vmType\": \"ssd\", \"securityGroups\": [\"default\", \"SG_FUBON_HCM\"], \"network\": null, \"isUsePrivateNetwork\": true, \"isUseWanNetwork\": false, \"privateNetId\": \"617b6894-8a10-4e69-a9fb-2d39dc33f826\", \"privatePortId\": null, \"wanNetId\": null, \"wanPortId\": null, \"ipPublic\": 0, \"addRam\": 0, \"addCpu\": 0, \"addBttn\": 0, \"addBtqt\": 0, \"poolName\": null, \"usedMss\": false, \"customerUsingMss\": null, \"volumeType\": \"ssd\", \"projectId\": 13342, \"oneSMEAddonId\": null, \"serviceType\": 1, \"serviceInstanceId\": 0, \"saleDept\": null, \"saleDeptCode\": null, \"contactPersonEmail\": null, \"contactPersonPhone\": null, \"contactPersonName\": null, \"note\": null, \"createDateInContract\": null, \"am\": null, \"amManager\": null, \"isTrial\": false, \"couponCode\": null, \"dhsxkd_SubscriptionId\": null, \"dSubscriptionNumber\": null, \"dSubscriptionType\": null, \"oneSME_SubscriptionId\": null, \"regionId\": 8, \"numsInstance\": 1, \"cloudInit\": \"I2Nsb3VkLWNvbmZpZwpkaXNhYmxlX3Jvb3Q6IGZhbHNlCnVzZXJzOgogIC0gZGVmYXVsdAogIC0gbmFtZTogcm9vdAogICAgc3NoX2F1dGhvcml6ZWRfa2V5czoKICAgICAgLSAic3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUVyR2JSTDVmbVFCS1ZYaU1PTVRZMGk0enJRMlVlTS9KZFhHQW1JR1pBUG4gdmFuQHZhbnMtTWFjQm9vay1BaXIubG9jYWwiCg==\", \"tierName\": \"Standard CPU\", \"tierVolumeName\": \"SSD\", \"serviceName\": \"k8s\", \"attributeTierId\": 28, \"volumeAttributeTierId\": 29, \"useCloudInit\": true, \"isMarketplaceImage\": false, \"cloudInitParameters\": {}, \"password\": \"[REDACTED]\"}"
+          }
+        ]
+      },
+      "response": {
+        "success": true,
+        "code": 200,
+        "data": {
+          "orderCode": "2026-1216-0227-QB5WUN",
+          "customerId": 1166,
+          "createdByUserId": 1166,
+          "createdByUserEmail": null,
+          "note": "Replace Fubon HCM k8s on Ubuntu 24.04",
+          "statusCode": 0,
+          "orderDate": "2026-12-16T02:27:45.1786268+00:00",
+          "updatedDate": null,
+          "createdFrom": "oneportal",
+          "resultNote": null,
+          "setTotalPayment": null,
+          "totalPayment": 0,
+          "retryCount": null,
+          "saleDeptName": "Trung tâm Sáng tạo",
+          "saleDeptCode": "VNPTIT-IC",
+          "sellerName": null,
+          "ticketCode": null,
+          "paymentCycle": null,
+          "usedForService": null,
+          "orderContractFiles": null,
+          "dhsxkD_SubscriptionNumber": null,
+          "dhsxkD_SubscriptionType": null,
+          "requestCode": null,
+          "paymentStatus": 0,
+          "paymentMethod": 0,
+          "orderProjectType": 0,
+          "orderType": 0,
+          "setTotalAmount": null,
+          "totalAmount": 0,
+          "setVAT": null,
+          "vat": 0,
+          "setTotalDiscount": null,
+          "totalDiscount": 0,
+          "seller2": null,
+          "createDateInContract": null,
+          "startDateContract": null,
+          "endDateContract": null,
+          "deletedDate": null,
+          "processId": null,
+          "isPO": null,
+          "orderItems": [
+            {
+              "id": 0,
+              "orderItemQuantity": 1,
+              "orderId": null,
+              "specification": {
+                "typeName": "SharedKernel.IntegrationEvents.Orders.Specifications.InstanceCreateSpecification,SharedKernel.IntegrationEvents, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+                "orderId": null
+              },
+              "specificationString": null,
+              "specificationJson": "{\"volumeSize\": 50, \"ram\": 8, \"cpu\": 4, \"gpuCount\": 0, \"gpuOfferId\": null, \"gpuType\": null, \"description\": \"Fubon HCM K3s and Shirudo PoC on Ubuntu\", \"imageId\": 270, \"iops\": 0, \"vmType\": \"ssd\", \"securityGroups\": [\"default\", \"SG_FUBON_HCM\"], \"network\": null, \"isUsePrivateNetwork\": true, \"isUseWanNetwork\": false, \"privateNetId\": \"617b6894-8a10-4e69-a9fb-2d39dc33f826\", \"privatePortId\": null, \"wanNetId\": null, \"wanPortId\": null, \"ipPublic\": 0, \"addRam\": 0, \"addCpu\": 0, \"addBttn\": 0, \"addBtqt\": 0, \"poolName\": null, \"usedMss\": false, \"customerUsingMss\": null, \"volumeType\": \"ssd\", \"projectId\": 13342, \"oneSMEAddonId\": null, \"serviceType\": 1, \"serviceInstanceId\": 0, \"saleDept\": null, \"saleDeptCode\": null, \"contactPersonEmail\": null, \"contactPersonPhone\": null, \"contactPersonName\": null, \"note\": null, \"createDateInContract\": null, \"am\": null, \"amManager\": null, \"isTrial\": false, \"couponCode\": null, \"dhsxkd_SubscriptionId\": null, \"dSubscriptionNumber\": null, \"dSubscriptionType\": null, \"oneSME_SubscriptionId\": null, \"regionId\": 8, \"numsInstance\": 1, \"cloudInit\": \"I2Nsb3VkLWNvbmZpZwpkaXNhYmxlX3Jvb3Q6IGZhbHNlCnVzZXJzOgogIC0gZGVmYXVsdAogIC0gbmFtZTogcm9vdAogICAgc3NoX2F1dGhvcml6ZWRfa2V5czoKICAgICAgLSAic3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUVyR2JSTDVmbVFCS1ZYaU1PTVRZMGk0enJRMlVlTS9KZFhHQW1JR1pBUG4gdmFuQHZhbnMtTWFjQm9vay1BaXIubG9jYWwiCg==\", \"tierName\": \"Standard CPU\", \"tierVolumeName\": \"SSD\", \"serviceName\": \"k8s\", \"attributeTierId\": 28, \"volumeAttributeTierId\": 29, \"useCloudInit\": true, \"isMarketplaceImage\": false, \"cloudInitParameters\": {}, \"password\": \"[REDACTED]\"}",
+              "price": {
+                "fixedPrice": {
+                  "amount": 0,
+                  "currency": "VND"
+                },
+                "priceAlteration": {
+                  "type": 0,
+                  "amount": {
+                    "amount": 0,
+                    "currency": "VND"
+                  },
+                  "percentage": 0
+                },
+                "priceVAT": {
+                  "type": 0,
+                  "amount": {
+                    "amount": 0,
+                    "currency": "VND"
+                  },
+                  "percentage": 0
+                }
+              },
+              "serviceDuration": 0,
+              "createDate": null,
+              "expireDate": null,
+              "token": "[REDACTED]",
+              "isTrial": false,
+              "addonId": null,
+              "oneSME_SubscriptId": 0,
+              "endPrice": 0,
+              "serviceId": null,
+              "note": null,
+              "sortItem": 0,
+              "discountApplieds": [],
+              "orderItemServiceType": 1,
+              "serviceActionType": 0,
+              "completed": false,
+              "dhsxkD_SubId": null
+            }
+          ],
+          "discountValueApplieds": [],
+          "isManageService": false,
+          "id": 0
+        },
+        "message": null,
+        "errorCode": null
+      }
+    }
+  ]
+}
