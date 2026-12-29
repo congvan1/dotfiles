@@ -13,7 +13,7 @@ import webbrowser
 
 from smartcloud.client import SmartCloudClient
 from smartcloud.config import get_config
-from smartcloud.orders import create_order_after_validation
+from smartcloud.orders import create_order_after_validation, validate_order
 from smartcloud.state import record_created_resource
 from smartcloud.instances import (
     list_customer_images,
@@ -72,6 +72,13 @@ def main() -> None:
         help="List customer-provided VM images, such as pfSense images",
     )
     customer_images_parser.add_argument("--service-type", type=int, default=1)
+
+    resize_parser = commands.add_parser(
+        "resize-instance",
+        help="Validate a VM resize order and optionally submit it",
+    )
+    resize_parser.add_argument("payload", type=Path, help="JSON resize order payload")
+    resize_parser.add_argument("--submit", action="store_true", help="Submit after validation")
 
     create_parser = commands.add_parser(
         "create-instance",
@@ -335,6 +342,31 @@ def main() -> None:
             security_group_ids=args.security_group_ids,
             apply=args.apply,
         )
+    elif args.command == "resize-instance":
+        payload = json.loads(args.payload.read_text())
+        items = payload.get("orderItems") if isinstance(payload, dict) else None
+        if (
+            not isinstance(items, list)
+            or len(items) != 1
+            or not isinstance(items[0], dict)
+            or items[0].get("specificationType") != "instance_resize"
+            or items[0].get("orderItemQuantity") != 1
+        ):
+            parser.error("resize-instance requires exactly one instance_resize order item")
+        try:
+            specification = json.loads(items[0]["specification"])
+        except (KeyError, TypeError, ValueError):
+            parser.error("resize specification must be a JSON-encoded object")
+        if not isinstance(specification, dict) or any(
+            type(specification.get(field)) is not int or specification[field] <= 0
+            for field in ("serviceInstanceId", "currentFlavorId", "cpu", "ram", "storage")
+        ):
+            parser.error("resize specification requires positive instance, flavor, CPU, RAM and storage values")
+        if args.submit:
+            validation, order = create_order_after_validation(client, payload)
+            result = {"validation": validation, "order": order}
+        else:
+            result = validate_order(client, payload)
     elif args.command == "list-instances":
         if args.instance_id is not None:
             result = _redact(
