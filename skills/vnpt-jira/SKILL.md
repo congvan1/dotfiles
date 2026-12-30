@@ -29,8 +29,16 @@ worklog IDs or totals, or submission status as applicable.
    project and resolve its key in Jira. `INTAI360` is the key for **VNPT AI Nội bộ 360**.
 2. Read create metadata for that project and issue type. Fill Summary,
    Description, SPDA (Mã SPDA), Priority, Due Date, Assignee, Labels, and other
-   fields required by the form. Use the agreed deadline as Due Date. Resolve
-   **Assign to me** to the authenticated user. Use relevant labels such as
+   fields required by the form. For Epics and Tasks, default **Mã SPDA** to
+   `AI_Chung` and **Công đoạn** to `Tùy chỉnh, POC, triển khai riêng`.
+   Use explicit user selections when provided, and verify both options in
+   Jira create metadata for the target project and issue type. Use the agreed
+   deadline as Due Date. Default the assignee for Epics and Tasks to
+   **Trương Công Văn**. Resolve his Jira username and verify it is assignable
+   in the target project. Honor explicit assignee or unassigned requests.
+   Resolve **Assign to me** to the authenticated user. For client-specific tasks,
+   use the summary format `[Client] Action`, including the site in the client
+   label when applicable. Example: `[Fubon HNI] Set up C06/RAR connectivity`. Use relevant labels such as
    `Backend` or `AI` when requested. In `INTAI360`, `AI_Chung` and
    **Đơn vị nhập yêu cầu: VNPT AI** are known choices. Verify their availability.
 3. If requested, resolve the Epic key and use the Epic relationship field
