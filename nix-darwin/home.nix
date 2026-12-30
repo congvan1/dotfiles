@@ -12,7 +12,6 @@
   home.packages = [
     pkgs.asm-lsp
     pkgs.nasm
-    pkgs.openbao
     pkgs.gnupg
     pkgs.television
 

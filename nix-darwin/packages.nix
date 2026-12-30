@@ -8,6 +8,7 @@
   ];
 
   brews = [
+    "openbao"
     # Essential Nix Tools
     "pam-reattach"         # Fix TouchID in Tmux
     "direnv"               # Environment management
@@ -126,6 +127,7 @@
     "ruby"
 
     # Database Clients
+    "duckdb"
     "libpq"             # PostgreSQL client only (psql)
     "mysql-client"      # MySQL client only
     "redis"             # Redis client
