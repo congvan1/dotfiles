@@ -68,6 +68,7 @@ Agents:
 Options via env:
   DRY_RUN=1       preview without writing
   MODE=copy       copy files instead of symlink
+  MIGRATE=1       back up existing skill directories before linking
   SKILLS_ROOT=…   override library path
 
 Examples:
@@ -129,6 +130,21 @@ is_managed_link() {
 do_link() {
   local src="$1"
   local dest="$2"
+  if [[ "${MIGRATE:-0}" == "1" && "$MODE" == "symlink" && ! -L "$dest" && -d "$dest" ]]; then
+    if [[ "$DRY_RUN" == "1" ]]; then
+      info "DRY_RUN would back up $dest and link it to $src"
+      return 0
+    fi
+    local backup_dir
+    backup_dir="$(mktemp -d "$(dirname "$dest")/.sync-skills-backup.XXXXXXXX")"
+    mv "$dest" "$backup_dir/"
+    if ! ln -s "$src" "$dest"; then
+      mv "$backup_dir/$(basename "$dest")" "$dest"
+      return 1
+    fi
+    ok "linked $dest → $src (backup: $backup_dir/$(basename "$dest"))"
+    return 0
+  fi
   if [[ "$DRY_RUN" == "1" ]]; then
     info "DRY_RUN would $MODE: $dest → $src"
     return 0
