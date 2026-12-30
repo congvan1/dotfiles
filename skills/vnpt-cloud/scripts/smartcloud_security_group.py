@@ -10,7 +10,6 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
-DEFAULT_API_BASE = "https://api.cloud.vnpt.vn"
 RULE_PATH = "/provisions/security_group/rule"
 
 
@@ -24,21 +23,24 @@ def create_security_group_rule(
     token: str | None = None,
     project_id: str | None = None,
     region_id: str | None = None,
-    api_base: str = DEFAULT_API_BASE,
+    api_base: str | None = None,
     timeout: float = 30,
 ) -> dict[str, Any]:
     """Create one rule using a JSON-compatible rule payload.
 
-    If omitted, token, project ID, and region ID are read from
-    SMARTCLOUD_TOKEN, SMARTCLOUD_PROJECT_ID, and SMARTCLOUD_REGION_ID.
+    If omitted, connection settings are read from SMARTCLOUD_TOKEN,
+    SMARTCLOUD_PROJECT_ID, SMARTCLOUD_REGION_ID, and SMARTCLOUD_API_BASE.
     """
     token = token or os.environ.get("SMARTCLOUD_TOKEN")
     project_id = project_id or os.environ.get("SMARTCLOUD_PROJECT_ID")
     region_id = region_id or os.environ.get("SMARTCLOUD_REGION_ID")
+    api_base = api_base or os.environ.get("SMARTCLOUD_API_BASE")
     if not token:
         raise ValueError("Set SMARTCLOUD_TOKEN or pass token explicitly")
     if not project_id or not region_id:
         raise ValueError("Set project_id and region_id or their environment variables")
+    if not api_base:
+        raise ValueError("Set SMARTCLOUD_API_BASE or pass api_base explicitly")
     if not isinstance(rule, dict):
         raise TypeError("rule must be a JSON object")
 
@@ -84,13 +86,14 @@ def delete_security_group_rule(
     token: str | None = None,
     project_id: str | None = None,
     region_id: str | None = None,
-    api_base: str = DEFAULT_API_BASE,
+    api_base: str | None = None,
     timeout: float = 30,
 ) -> dict[str, Any]:
     """Delete one rule by ID using the captured SmartCloud request format."""
     token = token or os.environ.get("SMARTCLOUD_TOKEN")
     project_id = project_id or os.environ.get("SMARTCLOUD_PROJECT_ID")
     region_id = region_id or os.environ.get("SMARTCLOUD_REGION_ID")
+    api_base = api_base or os.environ.get("SMARTCLOUD_API_BASE")
     user_id = os.environ.get("SMARTCLOUD_USER_ID")
     if not token:
         raise ValueError("Set SMARTCLOUD_TOKEN or pass token explicitly")
@@ -100,6 +103,8 @@ def delete_security_group_rule(
         )
     if not rule_id:
         raise ValueError("rule_id is required")
+    if not api_base:
+        raise ValueError("Set SMARTCLOUD_API_BASE or pass api_base explicitly")
 
     payload = {
         "id": rule_id,

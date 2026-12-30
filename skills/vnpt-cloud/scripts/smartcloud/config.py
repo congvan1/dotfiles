@@ -13,7 +13,7 @@ class SmartCloudConfig:
     user_id: str
     project_id: str
     region_id: str
-    api_base: str = "https://api.cloud.vnpt.vn"
+    api_base: str
 
 
 def load_env_file(path: Path = Path(".env")) -> None:
@@ -35,6 +35,7 @@ def get_config() -> SmartCloudConfig:
     if Path(".env").is_file():
         load_env_file()
     values = {
+        "api_base": os.environ.get("SMARTCLOUD_API_BASE"),
         "token": os.environ.get("SMARTCLOUD_TOKEN"),
         "user_id": os.environ.get("SMARTCLOUD_USER_ID"),
         "project_id": os.environ.get("SMARTCLOUD_PROJECT_ID"),
